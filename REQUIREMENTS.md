@@ -32,12 +32,12 @@ Own the canonical digital design and power-intent state shared by every digital 
 - Elaboration and power-intent parsing protocols refine
   `CircuiteFoundation.Engine` directly; their results expose artifact,
   diagnostic and evidence capabilities without a parallel facade.
-- Diagnostics contain a stable code, severity, affected entity and suggested actions.
+- Diagnostics contain a stable code, severity and affected entity. Suggested actions only correct input that violates its contract, as specified in [SPEC.md](SPEC.md#tool-and-agent-responsibility).
 - Unsupported semantics and missing prerequisites produce blocked results.
 - Native and external-tool backends conform to identical request and payload schemas.
 - Execution capability, corpus validation, oracle correlation, process qualification and release approval remain distinct.
 - DesignFlowKernel owns flow construction, artifact registration, qualification
-  gates, repair loops, approval, and resume. Xcircuite supplies concrete
+  gates, approval, and resume. Xcircuite supplies concrete
   `.xcircuite` persistence through its own protocol conformances.
 - The package never imports Xcircuite or circuit-studio.
 

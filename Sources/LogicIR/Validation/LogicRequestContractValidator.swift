@@ -16,9 +16,9 @@ public struct LogicRequestContractValidator: LogicRequestContractValidating {
             diagnostics.append(LogicDiagnostic(
                 severity: .error,
                 code: "LOGIC_REQUEST_SCHEMA_UNSUPPORTED",
-                message: "The request schema version is not supported by this engine.",
+                message: "The request schema version is not supported by this engine; the supported version is \(expectedSchemaVersion).",
                 entity: String(schemaVersion),
-                suggestedActions: ["upgrade_request_schema", "select_compatible_engine"]
+                suggestedActions: ["use_supported_request_schema"]
             ))
         }
         if runID.allSatisfy({ $0.isWhitespace }) {
@@ -42,7 +42,7 @@ public struct LogicRequestContractValidator: LogicRequestContractValidating {
                 severity: .error,
                 code: "LOGIC_REQUEST_INPUT_MISSING",
                 message: "Execution requires artifact inputs or explicitly injected inline sources.",
-                suggestedActions: ["provide_input_artifact", "provide_inline_source_for_test"]
+                suggestedActions: ["provide_input_artifact"]
             ))
         }
         for input in inputs {

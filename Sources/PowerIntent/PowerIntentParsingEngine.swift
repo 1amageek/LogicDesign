@@ -98,13 +98,13 @@ public struct PowerIntentParsingEngine: PowerIntentParsing {
                 diagnostics: [LogicDiagnostic(
                     severity: .warning,
                     code: "POWER_EXECUTION_CANCELLED",
-                    message: "Power intent parsing was cancelled.",
-                    suggestedActions: ["resume_run"]
+                    message: "Power intent parsing was cancelled."
                 )],
                 payload: PowerIntentParsingPayload(reference: nil, domainCount: 0),
                 startedAt: startedAt
             )
         } catch {
+            let providerError = error as? PowerIntentSourceProviderError
             return try makeResult(
                 request: request,
                 status: .failed,
@@ -112,7 +112,7 @@ public struct PowerIntentParsingEngine: PowerIntentParsing {
                     severity: .error,
                     code: "POWER_SOURCE_LOAD_FAILED",
                     message: error.localizedDescription,
-                    suggestedActions: ["check_input_artifact", "verify_project_relative_path"]
+                    suggestedActions: providerError.map { [$0.inputCorrection] } ?? []
                 )],
                 payload: PowerIntentParsingPayload(reference: nil, domainCount: 0),
                 startedAt: startedAt

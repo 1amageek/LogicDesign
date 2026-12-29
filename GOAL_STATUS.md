@@ -61,7 +61,7 @@ reference-oracle correlation
       ↓
 ToolQualification process decision
       ↓
-Downstream flow integration and repair loop
+Downstream flow integration
       ↓
 release-profile eligibility
 ```

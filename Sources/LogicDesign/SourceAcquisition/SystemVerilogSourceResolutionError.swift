@@ -34,4 +34,12 @@ public enum SystemVerilogSourceResolutionError: Error, Sendable, Hashable, Codab
         case .cyclicInclude: return "SV_INCLUDE_CYCLE"
         }
     }
+    /// The correction of the supplied source that this error names.
+    public var inputCorrection: String {
+        switch self {
+        case .malformedInclude: return "correct_include_directive"
+        case .missingInclude: return "provide_readable_include"
+        case .cyclicInclude: return "remove_include_cycle"
+        }
+    }
 }

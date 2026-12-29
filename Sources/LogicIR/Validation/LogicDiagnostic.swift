@@ -6,6 +6,10 @@ public struct LogicDiagnostic: Sendable, Hashable {
     public var message: String
     public var entity: String?
     public var location: LogicSourceSpan?
+    /// Corrections of supplied input that violates its own contract.
+    ///
+    /// Empty for every other condition. The value never names a design change,
+    /// another tool or a retry.
     public var suggestedActions: [String]
 
     public init(

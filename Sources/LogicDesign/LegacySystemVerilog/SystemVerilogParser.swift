@@ -65,7 +65,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                         message: "Only module declarations and supported compiler directives are allowed at the source root.",
                         entity: token.lexeme,
                         location: token.span,
-                        suggestedActions: ["move_declaration_into_module", "remove_unsupported_directive"]
+                        suggestedActions: ["provide_module_declaration"]
                     ))
                     state.skipUntilSemicolon()
                 }
@@ -251,7 +251,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                         message: "The SystemVerilog construct is outside the supported canonical subset.",
                         entity: current.lexeme,
                         location: current.span,
-                        suggestedActions: ["lower_to_supported_rtl_subset", "use_external_frontend"]
+                        suggestedActions: ["use_supported_rtl_construct"]
                     ))
                     skipUntilSemicolon()
                 default:
@@ -264,7 +264,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                             message: "The module item is not supported by the canonical frontend.",
                             entity: current.lexeme,
                             location: current.span,
-                            suggestedActions: ["rewrite_as_supported_rtl", "use_external_frontend"]
+                            suggestedActions: ["use_supported_module_item"]
                         ))
                         skipUntilSemicolon()
                     }
@@ -588,7 +588,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                     message: "The compiler directive is outside the native preprocessing subset.",
                     entity: directive,
                     location: LogicSourceSpan(start: directiveStart, end: current.span.end),
-                    suggestedActions: ["preprocess_before_logic_design", "use_supported_compiler_directive"]
+                    suggestedActions: ["use_supported_compiler_directive"]
                 ))
                 skipCurrentLine(startingAt: directiveStart.line)
             }
@@ -699,7 +699,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                 message: "The conditional compilation directive has no matching active block.",
                 entity: directive,
                 location: LogicSourceSpan(start: location, end: location),
-                suggestedActions: ["balance_conditional_directives", "use_external_preprocessor"]
+                suggestedActions: ["balance_conditional_directives"]
             ))
         }
 
@@ -711,7 +711,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                 code: "SV_CONDITIONAL_UNTERMINATED",
                 message: "A conditional compilation block is not terminated by endif.",
                 location: current.span,
-                suggestedActions: ["add_endif", "use_external_preprocessor"]
+                suggestedActions: ["add_endif"]
             ))
             conditionalFrames.removeAll()
         }
@@ -886,7 +886,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                     code: "SV_PARSE_STATEMENT_UNSUPPORTED",
                     message: "The procedural statement is not a supported assignment or control statement.",
                     location: current.span,
-                    suggestedActions: ["rewrite_as_assignment", "use_supported_if_statement"]
+                    suggestedActions: ["use_supported_procedural_statement"]
                 ))
                 skipUntilSemicolon()
                 return nil
@@ -1041,7 +1041,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                         message: "Only constant generate-for and generate-if blocks are supported.",
                         entity: current.lexeme,
                         location: current.span,
-                        suggestedActions: ["use_constant_generate_construct", "use_explicit_instances"]
+                        suggestedActions: ["use_supported_generate_construct"]
                     ))
                     skipUntil(["endgenerate"])
                     break
@@ -1090,7 +1090,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                     message: "Generate-if and generate-else-if conditions must be compile-time constant.",
                     entity: "if",
                     location: LogicSourceSpan(start: start, end: current.span.end),
-                    suggestedActions: ["make_generate_conditions_constant", "use_explicit_instances"]
+                    suggestedActions: ["use_constant_generate_condition"]
                 ))
                 return []
             }
@@ -1159,7 +1159,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                         message: "The generate body contains an unsupported item.",
                         entity: current.lexeme,
                         location: current.span,
-                        suggestedActions: ["use_module_instance_or_continuous_assignment"]
+                        suggestedActions: ["use_supported_generate_item"]
                     ))
                     skipUntil(["end"])
                 }
@@ -1232,7 +1232,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                     code: "SV_GENERATE_NON_CONSTANT",
                     message: "Generate-for bounds, comparison, and step must be compile-time constant and directionally consistent.",
                     location: current.span,
-                    suggestedActions: ["make_generate_bounds_constant", "use_supported_generate_comparison", "use_explicit_instances"]
+                    suggestedActions: ["correct_generate_loop_header"]
                 ))
                 skipUntil(["end"])
                 _ = match("end")
@@ -1268,7 +1268,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                     code: "SV_GENERATE_NON_CONSTANT",
                     message: "Generate-for bounds overflow during inclusive-bound normalization.",
                     location: current.span,
-                    suggestedActions: ["use_safe_generate_bounds", "use_explicit_instances"]
+                    suggestedActions: ["use_representable_generate_bounds"]
                 ))
                 skipUntil(["end"])
                 _ = match("end")
@@ -1334,7 +1334,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                         message: "The macro reference is not defined in the source set.",
                         entity: name,
                         location: previous.span,
-                        suggestedActions: ["define_macro", "preprocess_before_logic_design"]
+                        suggestedActions: ["define_macro"]
                     ))
                     return .identifier(name)
                 }
@@ -1346,7 +1346,7 @@ public struct SystemVerilogParser: SystemVerilogParsing {
                         message: "Macro expansion is recursive and cannot be evaluated deterministically.",
                         entity: name,
                         location: previous.span,
-                        suggestedActions: ["remove_macro_recursion", "preprocess_before_logic_design"]
+                        suggestedActions: ["remove_macro_recursion"]
                     ))
                     return .identifier(name)
                 }

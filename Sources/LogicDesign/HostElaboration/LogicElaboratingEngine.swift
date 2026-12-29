@@ -135,8 +135,7 @@ public struct LogicElaboratingEngine: LogicElaborating {
                 diagnostics: [LogicDiagnostic(
                     severity: .warning,
                     code: "SV_EXECUTION_CANCELLED",
-                    message: "SystemVerilog elaboration was cancelled.",
-                    suggestedActions: ["resume_run"]
+                    message: "SystemVerilog elaboration was cancelled."
                 )],
                 payload: LogicElaborationPayload(design: nil, sourceUnitCount: 0),
                 startedAt: startedAt
@@ -150,7 +149,7 @@ public struct LogicElaboratingEngine: LogicElaborating {
                     code: error.diagnosticCode,
                     message: error.localizedDescription,
                     location: error.location,
-                    suggestedActions: ["add_missing_include", "correct_include_path", "remove_include_cycle"]
+                    suggestedActions: [error.inputCorrection]
                 )],
                 payload: LogicElaborationPayload(
                     design: nil,
@@ -159,6 +158,7 @@ public struct LogicElaboratingEngine: LogicElaborating {
                 startedAt: startedAt
             )
         } catch {
+            let providerError = error as? SystemVerilogSourceProviderError
             return try makeResult(
                 request: request,
                 status: .failed,
@@ -166,7 +166,7 @@ public struct LogicElaboratingEngine: LogicElaborating {
                     severity: .error,
                     code: "SV_SOURCE_LOAD_FAILED",
                     message: error.localizedDescription,
-                    suggestedActions: ["check_input_artifact", "verify_project_relative_path"]
+                    suggestedActions: providerError.map { [$0.inputCorrection] } ?? []
                 )],
                 payload: LogicElaborationPayload(design: nil, sourceUnitCount: 0),
                 startedAt: startedAt

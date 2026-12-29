@@ -12,8 +12,12 @@ This package owns the schemas and engine protocols listed in its public products
 transport policy and validation, but no XLS syntax or runtime behavior. XLS spelling and textual parsing belong
 to `EDAInteroperability/XLSInteroperability`, whose dependency points toward this package.
 
+The boundary between this package and its caller, including the limit on
+`suggestedActions`, is specified in [SPEC.md](SPEC.md#tool-and-agent-responsibility).
+
 ## Non-responsibilities
 
+- Choosing or proposing design changes, tools or retries
 - Functional simulation
 - Logic optimization or technology mapping
 - Timing analysis

@@ -18,7 +18,7 @@ public struct PowerIntentValidator: Sendable {
                     message: "Power domain references an undefined supply set or net.",
                     entity: "\(domain.name).\(supply)",
                     location: domain.source,
-                    suggestedActions: ["define_supply_set", "correct_supply_reference"]
+                    suggestedActions: ["correct_supply_reference"]
                 ))
             }
         }
@@ -29,7 +29,7 @@ public struct PowerIntentValidator: Sendable {
                 message: "Isolation policy references an undefined power domain.",
                 entity: policy.domain,
                 location: policy.source,
-                suggestedActions: ["define_power_domain", "correct_isolation_domain"]
+                suggestedActions: ["correct_isolation_domain"]
             ))
         }
         for policy in design.retentionPolicies where !domains.contains(policy.domain) {
@@ -39,7 +39,7 @@ public struct PowerIntentValidator: Sendable {
                 message: "Retention policy references an undefined power domain.",
                 entity: policy.domain,
                 location: policy.source,
-                suggestedActions: ["define_power_domain", "correct_retention_domain"]
+                suggestedActions: ["correct_retention_domain"]
             ))
         }
         for policy in design.levelShifters {
@@ -50,7 +50,7 @@ public struct PowerIntentValidator: Sendable {
                     message: "Level-shifter policy references an undefined power domain.",
                     entity: domain,
                     location: policy.source,
-                    suggestedActions: ["define_power_domain", "correct_level_shifter_domain"]
+                    suggestedActions: ["correct_level_shifter_domain"]
                 ))
             }
         }

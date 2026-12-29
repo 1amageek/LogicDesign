@@ -138,7 +138,7 @@ public struct PowerIntentParser: Sendable {
                         message: "The power-intent command is not supported by the native parser.",
                         entity: command,
                         location: span,
-                        suggestedActions: ["lower_to_supported_power_intent", "use_external_power_intent_frontend"]
+                        suggestedActions: ["use_supported_power_intent_command"]
                     ))
                 }
             }

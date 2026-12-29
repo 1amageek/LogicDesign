@@ -20,7 +20,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                 code: "LOGIC_TOP_UNRESOLVED",
                 message: "The selected top module is not defined.",
                 entity: design.topModuleName,
-                suggestedActions: ["add_module_definition", "select_existing_top"]
+                suggestedActions: ["select_existing_top"]
             ))
         }
 
@@ -74,7 +74,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                         message: "Instance references an undefined module.",
                         entity: "\(module.name).\(instance.instanceName)",
                         location: instance.source,
-                        suggestedActions: ["add_referenced_module", "correct_instance_type"]
+                        suggestedActions: ["correct_instance_type"]
                     ))
                     continue
                 }
@@ -134,7 +134,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                 code: "GATE_TOP_UNRESOLVED",
                 message: "The selected gate top module is not defined.",
                 entity: design.topModuleName,
-                suggestedActions: ["add_module_definition", "select_existing_top"]
+                suggestedActions: ["select_existing_top"]
             ))
             return LogicValidationResult(isValid: false, diagnostics: diagnostics)
         }
@@ -153,7 +153,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                 severity: .error,
                 code: "GATE_DUPLICATE_MODULE_ID",
                 message: "Gate modules must have non-empty stable unique identities.",
-                suggestedActions: ["regenerate_stable_ids"]
+                suggestedActions: ["provide_unique_module_id"]
             ))
         }
 
@@ -187,7 +187,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                     code: "GATE_NET_ID_MISSING",
                     message: "Gate nets require non-empty stable IDs and names.",
                     entity: module.name,
-                    suggestedActions: ["regenerate_stable_ids", "name_all_nets"]
+                    suggestedActions: ["provide_net_id_and_name"]
                 ))
             }
             let portBindings = module.portBindings
@@ -200,7 +200,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                     code: "GATE_PORT_BINDING_INCOMPLETE",
                     message: "Explicit gate port bindings must bind every port exactly once.",
                     entity: module.name,
-                    suggestedActions: ["rebuild_gate_port_bindings"]
+                    suggestedActions: ["correct_gate_port_bindings"]
                 ))
             }
             for binding in portBindings {
@@ -211,7 +211,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                         code: "GATE_PORT_BINDING_UNRESOLVED",
                         message: "Gate port binding references an undefined port or net.",
                         entity: module.name,
-                        suggestedActions: ["rebuild_gate_port_bindings"]
+                        suggestedActions: ["correct_gate_port_bindings"]
                     ))
                 }
             }
@@ -224,7 +224,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                         code: "GATE_CELL_ID_MISSING",
                         message: "Gate cells require non-empty IDs, types and instance names.",
                         entity: module.name,
-                        suggestedActions: ["regenerate_stable_ids", "provide_cell_type"]
+                        suggestedActions: ["provide_cell_id_type_and_name"]
                     ))
                 }
                 let parameterNames = cell.parameters.map { $0.name }
@@ -236,7 +236,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                         code: "GATE_CELL_PARAMETER_INVALID",
                         message: "Gate cell parameter names must be non-empty and unique.",
                         entity: "\(module.name).\(cell.instanceName)",
-                        suggestedActions: ["repair_gate_cell_parameters"]
+                        suggestedActions: ["correct_gate_cell_parameter_names"]
                     ))
                 }
                 for parameter in cell.parameters {
@@ -248,7 +248,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                                 code: "GATE_CELL_PARAMETER_VALUE_INVALID",
                                 message: "Bit-vector gate cell parameters must contain binary digits.",
                                 entity: "\(module.name).\(cell.instanceName).\(parameter.name)",
-                                suggestedActions: ["repair_gate_cell_parameter_value"]
+                                suggestedActions: ["correct_gate_cell_parameter_value"]
                             ))
                         }
                     case .integerList(let value):
@@ -258,7 +258,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                                 code: "GATE_CELL_PARAMETER_VALUE_INVALID",
                                 message: "Integer-list gate cell parameters must not be empty.",
                                 entity: "\(module.name).\(cell.instanceName).\(parameter.name)",
-                                suggestedActions: ["repair_gate_cell_parameter_value"]
+                                suggestedActions: ["correct_gate_cell_parameter_value"]
                             ))
                         }
                     case .boolean, .integer, .unsignedInteger, .string:
@@ -274,7 +274,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                             message: "Gate pin references an undefined net.",
                             entity: "\(module.name).\(cell.instanceName).\(pin.name)",
                             location: pin.source,
-                            suggestedActions: ["define_net", "correct_pin_connection"]
+                            suggestedActions: ["correct_pin_connection"]
                         ))
                     }
                     if !pinNames.insert(pin.name).inserted {
@@ -294,7 +294,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                             message: "Gate pins require non-empty stable IDs.",
                             entity: "\(module.name).\(cell.instanceName).\(pin.name)",
                             location: pin.source,
-                            suggestedActions: ["regenerate_stable_ids"]
+                            suggestedActions: ["provide_pin_id"]
                         ))
                         continue
                     }
@@ -305,7 +305,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                             message: "Gate pin IDs must be unique within a module.",
                             entity: "\(module.name).\(cell.instanceName).\(pin.name)",
                             location: pin.source,
-                            suggestedActions: ["regenerate_stable_ids"]
+                            suggestedActions: ["provide_unique_pin_id"]
                         ))
                         continue
                     }
@@ -320,7 +320,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                     code: "GATE_DUPLICATE_ID",
                     message: "Gate cells and pins must have stable unique identities.",
                     entity: module.name,
-                    suggestedActions: ["regenerate_stable_ids"]
+                    suggestedActions: ["provide_unique_cell_and_pin_ids"]
                 ))
             }
 
@@ -344,7 +344,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                         message: "A pin cannot be both a driver and a load of the same net.",
                         entity: "\(module.name).\(net.name)",
                         location: net.source,
-                        suggestedActions: ["correct_pin_direction"]
+                        suggestedActions: ["correct_net_connectivity"]
                     ))
                 }
                 for pinID in driverIDs {
@@ -390,7 +390,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                 message: "Gate net references an undefined pin.",
                 entity: "\(moduleName).\(net.name).\(pinID)",
                 location: net.source,
-                suggestedActions: ["define_pin", "correct_net_pin_reference"]
+                suggestedActions: ["correct_net_pin_reference"]
             ))
             return
         }
@@ -401,7 +401,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                 message: "Gate net pin reference does not point back to the same net.",
                 entity: "\(moduleName).\(net.name).\(pin.name)",
                 location: pin.source,
-                suggestedActions: ["rebuild_net_connectivity"]
+                suggestedActions: ["correct_net_connectivity"]
             ))
             return
         }
@@ -412,7 +412,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                 message: "Gate net driver/load classification disagrees with pin direction.",
                 entity: "\(moduleName).\(net.name).\(pin.name)",
                 location: pin.source,
-                suggestedActions: ["correct_pin_direction", "rebuild_net_connectivity"]
+                suggestedActions: ["correct_net_connectivity"]
             ))
         }
     }
@@ -490,7 +490,7 @@ public struct LogicDesignValidator: LogicDesignValidating {
                     message: "Expression references an undefined signal, port or memory.",
                     entity: "\(module.name).\(name)",
                     location: source,
-                    suggestedActions: ["declare_signal", "correct_reference"]
+                    suggestedActions: ["correct_reference"]
                 ))
                 return
             }

@@ -70,6 +70,8 @@ domain provenance record.
   completed result.
 - Represent missing prerequisites or unsupported semantics as a blocked result.
 - Preserve cancellation as a cancelled result or typed cancellation error.
+- `suggestedActions` names at most one correction of the supplied input; see
+  [SPEC.md](SPEC.md#tool-and-agent-responsibility).
 - Never swallow parser, process, or persistence failures.
 
 ## Integration boundary

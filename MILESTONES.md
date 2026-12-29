@@ -12,7 +12,7 @@ Exit criteria:
 
 - P0/P1 functions are mapped to public protocols, artifacts, diagnostics, and tests.
 - Native implementation, integration, corpus, oracle, process qualification, and release approval are reported separately.
-- Every intentional limitation has a stable blocked diagnostic and a suggested next action.
+- Every intentional limitation has a stable blocked diagnostic that states the refused construct or its location.
 - The dependency direction between LogicDesign and Xcircuite is documented.
 
 Status: complete for the current audit. The gap inventory is recorded in `GOAL_STATUS.md`.
@@ -53,7 +53,7 @@ Status: complete for LogicDesign contracts. Gate reverse connectivity and direct
 Exit criteria:
 
 - Stage executors resolve and verify inputs, evaluate trust gates, persist raw and canonical artifacts, and attach provenance.
-- Stage results participate in approval, review, resume, cancellation, and repair-loop flows.
+- Stage results participate in approval, review, resume, and cancellation flows.
 - Headless integration tests execute against a working dependency graph and assert artifact integrity.
 
 Status: external responsibility. LogicDesign publishes the typed protocols, inputs, canonical artifacts, diagnostics and provenance consumed directly by Xcircuite composition; dependency graph execution, review, approval and resume are owned by Xcircuite and its downstream packages.

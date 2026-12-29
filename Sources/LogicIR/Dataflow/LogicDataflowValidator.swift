@@ -60,7 +60,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
                     code: "DATAFLOW_CHANNEL_INITIAL_VALUE_TYPE_MISMATCH",
                     message: "A channel initial value does not match the channel type.",
                     entity: channel.name,
-                    action: "repair_channel_initial_value"
+                    action: "correct_channel_initial_value"
                 ))
             }
             if channel.kind != .streaming,
@@ -69,7 +69,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
                     code: "DATAFLOW_CHANNEL_CONFIGURATION_INVALID",
                     message: "Strictness and FIFO configuration apply only to streaming channels.",
                     entity: channel.name,
-                    action: "repair_channel_configuration"
+                    action: "correct_channel_configuration"
                 ))
             }
             if let fifoConfiguration = channel.fifoConfiguration {
@@ -78,7 +78,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
                         code: "DATAFLOW_CHANNEL_FIFO_DEPTH_INVALID",
                         message: "FIFO depth must be greater than zero when declared.",
                         entity: channel.name,
-                        action: "repair_fifo_depth"
+                        action: "correct_fifo_depth"
                     ))
                 }
                 if let implementationName = fifoConfiguration.implementationName,
@@ -87,7 +87,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
                         code: "DATAFLOW_CHANNEL_FIFO_IMPLEMENTATION_INVALID",
                         message: "FIFO implementation names must not be empty.",
                         entity: channel.name,
-                        action: "repair_fifo_implementation_name"
+                        action: "correct_fifo_implementation_name"
                     ))
                 }
             }
@@ -172,7 +172,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
                 code: "DATAFLOW_RETURN_TYPE_MISMATCH",
                 message: "The function return value does not match its declared return type.",
                 entity: function.name,
-                action: "repair_return_type"
+                action: "correct_return_type"
             ))
         }
     }
@@ -199,7 +199,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
                     code: "DATAFLOW_STATE_INITIAL_VALUE_TYPE_MISMATCH",
                     message: "A process state initial value does not match its declared type.",
                     entity: "\(process.name).\(stateElement.name)",
-                    action: "repair_state_initial_value"
+                    action: "correct_state_initial_value"
                 ))
             }
             if stateElements.updateValue(stateElement, forKey: stateElement.name) != nil {
@@ -228,7 +228,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
                     code: "DATAFLOW_NEXT_STATE_ARITY_MISMATCH",
                     message: "The process next-state tuple must provide one value per state element.",
                     entity: process.name,
-                    action: "repair_next_state_arity"
+                    action: "correct_next_state_arity"
                 ))
             }
             for (stateElement, nextValueName) in zip(process.stateElements, process.nextStateValues) {
@@ -246,7 +246,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
                         code: "DATAFLOW_NEXT_STATE_TYPE_MISMATCH",
                         message: "A process next-state value does not match its state element type.",
                         entity: "\(process.name).\(stateElement.name)",
-                        action: "repair_next_state_type"
+                        action: "correct_next_state_type"
                     ))
                 }
             }
@@ -279,7 +279,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
                     code: "DATAFLOW_OPERATION_UNSUPPORTED",
                     message: "The canonical dataflow operation is not supported.",
                     entity: "\(owner).\(node.name):\(node.operation.kind.rawValue)",
-                    action: "add_operation_semantics"
+                    action: "use_supported_operation"
                 ))
             }
             if let externalNumericID = node.externalNumericID,
@@ -657,7 +657,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
                 code: "DATAFLOW_TYPE_INVALID",
                 message: "A dataflow type has an invalid width or array count.",
                 entity: entity,
-                action: "repair_dataflow_type"
+                action: "correct_dataflow_type"
             ))
         }
     }
@@ -674,7 +674,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
                 code: "DATAFLOW_IDENTIFIER_INVALID",
                 message: "A \(role) identifier is empty or contains unsupported characters.",
                 entity: value,
-                action: "repair_identifier"
+                action: "correct_identifier"
             ))
             return
         }
@@ -747,7 +747,7 @@ public struct LogicDataflowValidator: LogicDataflowValidating {
             code: "DATAFLOW_OPERATION_CONTRACT_INVALID",
             message: "The operation requires \(contract).",
             entity: entity,
-            action: "repair_operation_contract"
+            action: "correct_operation_contract"
         )
     }
 
